@@ -1,0 +1,1 @@
+prediction_frames: [1, 2 ,3 , 5, 10, 15, 20, 25] # At 25 fps: 1 is 40ms, 2 is 80ms, etc.
