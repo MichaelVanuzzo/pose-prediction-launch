@@ -11,7 +11,7 @@ def generate_launch_description():
     ld = LaunchDescription()
 
     model = "PVRED"
-    config_file_path = "/home/vanuzzo/experiment_rt_ws/src/HMP-W&B/PVRED/pvred-amass-25_fps.yaml"
+    config_file_path = "/volume/HMP-WeB/PVRED/pvred-amass-25_fps.yaml"
 
     declare_namespace_arg = DeclareLaunchArgument("namespace", default_value="pose_prediction", description="Namespace for the node")
     ld.add_action(declare_namespace_arg)

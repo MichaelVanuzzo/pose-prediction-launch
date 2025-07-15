@@ -11,7 +11,7 @@ def generate_launch_description():
     ld = LaunchDescription()
 
     model = "ZERO"
-    config_file_path = "/home/vanuzzo/experiment_rt_ws/src/rt_hmp_utils/rt_hmp_utils/hmp_processors/ZERO/config_amass.yaml"
+    config_file_path = "/volume/src/rt_hmp_utils/rt_hmp_utils/hmp_processors/ZERO/config_amass.yaml"
 
     declare_namespace_arg = DeclareLaunchArgument("namespace", default_value="pose_prediction", description="Namespace for the node")
     ld.add_action(declare_namespace_arg)
