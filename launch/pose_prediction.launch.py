@@ -61,10 +61,10 @@ def generate_launch_description():
                 parameters=[
                     {"input_topic": "skeleton_group"},
                     {"output_topic": f"skeleton_{idx}"},
-                    {"criterion": "at_pos"},
+                    {"criterion": "match_id"},
                     {"frame": ""},
-                    {"id": -1},
-                    {"idx": idx - 1},
+                    {"id": 1000 + int(idx)},
+                    {"idx": -1},
                     {
                         "ids": [
                             -1,
