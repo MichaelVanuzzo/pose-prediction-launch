@@ -22,6 +22,22 @@ def generate_launch_description():
     xsens_package_directory = get_package_share_directory("rt_hmp_interfaces")
     mvn2smpl_mapping_file_path = os.path.join(xsens_package_directory, "config", "mvn2smpl_mapping.yaml")
 
+    xsens2smplCorrector = Node(
+        package="rt_hmp_interfaces",
+        executable="xsens2smplCorrector",
+        name="xsens2smplCorrector",
+        namespace="pose_estimation",
+        output="screen",
+        parameters=[
+            {"input_mvn_skeleton_topic": "xsens/mvn/suit0/skeleton"},
+            {"mvn2smpl_mapping_file_path": mvn2smpl_mapping_file_path},
+            {"listening_duration_seconds": 2.0},
+            {"correction_service_name": "start_computing_correction"},
+            {"correction_links_markers_topic": "correction_links_markers"},
+            {"correction_factor_topic": "correction_factor"},
+        ],
+    )
+
     xsens2smpl = Node(
         package="rt_hmp_interfaces",
         executable="xsens2smpl",
@@ -35,6 +51,7 @@ def generate_launch_description():
             {"skeleton_id": 100},  # TODO: add suit number to skeleton_id
             {"publish_smpl_skeleton_tfs": True},
             {"mvn2smpl_mapping_file_path": mvn2smpl_mapping_file_path},
+            {"correction_factor_topic": "correction_factor"},
         ],
     )
 
@@ -56,6 +73,7 @@ def generate_launch_description():
         condition=IfCondition(visualize),
     )
 
+    ld.add_action(xsens2smplCorrector)
     ld.add_action(xsens2smpl)
     ld.add_action(smpl_skeleton_visualizer)
 
