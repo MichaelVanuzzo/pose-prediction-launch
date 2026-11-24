@@ -2,7 +2,7 @@ import os
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
-from launch.substitutions import LaunchConfiguration
+from launch.substitutions import LaunchConfiguration, PythonExpression
 from launch_ros.actions import Node
 from launch_ros.descriptions import ParameterValue
 from launch.conditions import IfCondition
@@ -76,7 +76,7 @@ def generate_launch_description():
             {"input_mvn_skeleton_topic": ["xsens/mvn/suit", suit_number, "/skeleton"]},
             {"output_human_pose_topic": "xsens2smpl/human_pose"},
             {"output_smpl_skeleton_topic": "xsens2smpl/skeleton"},
-            {"skeleton_id": 100},  # TODO: add suit number to skeleton_id
+            {"skeleton_id": ParameterValue(PythonExpression(["100 + ", suit_number]), value_type=int)},
             {"publish_smpl_skeleton_tfs": True},
             {"mvn2smpl_mapping_file_path": mvn2smpl_mapping_file_path},
             {"correction_factor_topic": "correction_factor"},
