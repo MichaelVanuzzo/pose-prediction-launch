@@ -11,7 +11,17 @@ def generate_launch_description():
     ld = LaunchDescription()
 
     model = "PVRED"
-    config_file_path = "/volume/HMP-WeB/PVRED/pvred-amass-25_fps.yaml"
+    # Default config in rt_hmp_utils: update the checkpoint path inside this YAML
+    # or override config_file_path via launch argument.
+    default_config_file_path = "/volume/src/rt_hmp_utils/rt_hmp_utils/hmp_processors/PVRED/real_time/config_amass_25.yaml"
+
+    declare_config_file_path_arg = DeclareLaunchArgument(
+        "config_file_path",
+        default_value=default_config_file_path,
+        description="Path to the model YAML configuration file",
+    )
+    ld.add_action(declare_config_file_path_arg)
+    config_file_path = LaunchConfiguration("config_file_path")
 
     declare_namespace_arg = DeclareLaunchArgument("namespace", default_value="pose_prediction", description="Namespace for the node")
     ld.add_action(declare_namespace_arg)
@@ -35,6 +45,22 @@ def generate_launch_description():
     ld.add_action(declare_predicted_human_pose_sequence_output_topic_arg)
     predicted_human_pose_sequence_output_topic = LaunchConfiguration("predicted_human_pose_sequence_output_topic")
 
+    declare_use_sim_time_arg = DeclareLaunchArgument(
+        "use_sim_time",
+        default_value="false",
+        description="Use simulation (bag) clock if true",
+    )
+    ld.add_action(declare_use_sim_time_arg)
+    use_sim_time = LaunchConfiguration("use_sim_time")
+
+    declare_timing_log_dir_arg = DeclareLaunchArgument(
+        "timing_log_dir",
+        default_value="",
+        description="Optional directory for timing CSV/NPZ logs (disabled if empty)",
+    )
+    ld.add_action(declare_timing_log_dir_arg)
+    timing_log_dir = LaunchConfiguration("timing_log_dir")
+
     predictor = GroupAction(
         actions=[
             PushRosNamespace(namespace),
@@ -46,6 +72,8 @@ def generate_launch_description():
                     "human_pose_input_topic": human_pose_input_topic,
                     "predicted_skeletons_output_topic": predicted_skeletons_output_topic,
                     "predicted_human_pose_sequence_output_topic": predicted_human_pose_sequence_output_topic,
+                    "timing_log_dir": timing_log_dir,
+                    "use_sim_time": use_sim_time,
                 }.items(),
             ),
         ],

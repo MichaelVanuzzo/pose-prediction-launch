@@ -2,9 +2,11 @@ from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
 from launch.actions import IncludeLaunchDescription
+from launch.actions import OpaqueFunction
+from launch.conditions import IfCondition
 from launch_ros.descriptions import ParameterValue
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.substitutions import LaunchConfiguration, PythonExpression
+from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 import yaml
 import os
@@ -19,6 +21,38 @@ def generate_launch_description():
     ld.add_action(declare_processor_launch_file_arg)
     processor_launch_file = LaunchConfiguration("processor_launch_file")
 
+    declare_config_file_path_arg = DeclareLaunchArgument(
+        "config_file_path",
+        default_value="",
+        description="Optional override path to the model YAML config file (uses the processor launch default if empty)",
+    )
+    ld.add_action(declare_config_file_path_arg)
+
+    declare_visualize_arg = DeclareLaunchArgument(
+        "visualize",
+        default_value="true",
+        description="Enable per-frame skeleton publishing and RViz marker visualization",
+        choices=["true", "false"],
+    )
+    ld.add_action(declare_visualize_arg)
+    visualize = LaunchConfiguration("visualize")
+
+    declare_use_sim_time_arg = DeclareLaunchArgument(
+        "use_sim_time",
+        default_value="false",
+        description="Use simulation (bag) clock if true",
+    )
+    ld.add_action(declare_use_sim_time_arg)
+    use_sim_time = LaunchConfiguration("use_sim_time")
+
+    declare_timing_log_dir_arg = DeclareLaunchArgument(
+        "timing_log_dir",
+        default_value="",
+        description="Optional directory for timing CSV/NPZ logs (disabled if empty)",
+    )
+    ld.add_action(declare_timing_log_dir_arg)
+    timing_log_dir = LaunchConfiguration("timing_log_dir")
+
     prediction_frames_yaml_path = os.path.join(
         get_package_share_directory("pose_prediction_launch"),
         "config",
@@ -31,22 +65,33 @@ def generate_launch_description():
 
     print(f"Prediction frames loaded from YAML: {prediction_frames}")
 
-    predictor = IncludeLaunchDescription(
-        PythonLaunchDescriptionSource(
-            [
-                get_package_share_directory("pose_prediction_launch"),
-                "/launch/",
-                processor_launch_file,
-                ".launch.py",
-            ]
-        ),
-        launch_arguments={
+    def _launch_predictor(context):
+        launch_args = {
             "namespace": namespace,
             "human_pose_input_topic": "/pose_estimation/xsens2smpl/human_pose",
             "predicted_skeletons_output_topic": "skeleton_group",
             "predicted_human_pose_sequence_output_topic": "",
-        }.items(),
-    )
+            "timing_log_dir": timing_log_dir,
+            "use_sim_time": use_sim_time,
+        }
+        custom_config = LaunchConfiguration("config_file_path").perform(context)
+        if custom_config:
+            launch_args["config_file_path"] = custom_config
+        return [
+            IncludeLaunchDescription(
+                PythonLaunchDescriptionSource(
+                    [
+                        get_package_share_directory("pose_prediction_launch"),
+                        "/launch/",
+                        processor_launch_file,
+                        ".launch.py",
+                    ]
+                ),
+                launch_arguments=launch_args.items(),
+            )
+        ]
+
+    predictor = OpaqueFunction(function=_launch_predictor)
 
     skeleton_publishers = []
     skeleton_visualizers = []
@@ -72,7 +117,9 @@ def generate_launch_description():
                     },
                     {"publish_tfs": True},
                     {"skeleton_id": 1000 + idx},
+                    {"use_sim_time": ParameterValue(use_sim_time, value_type=bool)},
                 ],
+                condition=IfCondition(visualize),
             )
         )
         skeleton_visualizers.append(
@@ -90,7 +137,9 @@ def generate_launch_description():
                     {"seed": 0},
                     {"lifetime": 1.0},
                     {"alpha": 1.0},
+                    {"use_sim_time": ParameterValue(use_sim_time, value_type=bool)},
                 ],
+                condition=IfCondition(visualize),
             )
         )
 
