@@ -3,7 +3,7 @@
 <package format="3">
   <name>pose_prediction_launch</name>
   <version>0.0.0</version>
-  <description>pose_prediction_launch</description>
+  <description>ROS 2 launch files and configuration for real-time human motion prediction (RT-HMP)</description>
   <maintainer email="michaelvanuzzo@gmail.com">MichaelVanuzzo</maintainer>
   <license>Apache License 2.0</license>
 
